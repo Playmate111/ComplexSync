@@ -29,6 +29,7 @@ from ..utils.util import read_video, get_scheduler_timesteps, one_step_sampling
 from util.util import VideoWriter
 from ..utils.image_processor import ImageProcessor, load_fixed_mask
 from ..utils.face_utils import detect_and_track_face, crop_and_align_face
+from ..utils.silence_ref import silence_reference_indices
 from ..whisper.audio2feature import Audio2Feature
 import tqdm
 from insightface.app import FaceAnalysis
@@ -612,6 +613,7 @@ class LipsyncPipeline(DiffusionPipeline):
         generator: Optional[Union[torch.Generator, List[torch.Generator]]] = None,
         callback: Optional[Callable[[int, int, torch.FloatTensor], None]] = None,
         callback_steps: Optional[int] = 1,
+        silence_ref: bool = False,
         **kwargs,
     ):
         is_train = self.unet.training
@@ -643,6 +645,15 @@ class LipsyncPipeline(DiffusionPipeline):
             raise RuntimeError(f"No face detected in {video_path}")
         video_frames, faces, lms, crop_rects, Ms, face_flags = det_res
 
+        ref_idx = None
+        if silence_ref:
+            ref_idx, plan = silence_reference_indices(np.array(lms, copy=True), audio_path, video_fps)
+            for p in plan:
+                print(
+                    f"silence_ref: {p['start_s']:.2f}-{p['end_s']:.2f}s -> reference frame {p['ref_frame']} "
+                    f"(openness {p['ref_openness']:.3f}, {p['distance_frames']} frames away)"
+                )
+
         num_channels_latents = self.vae.config.latent_channels
 
         all_latents = self.prepare_latents(
@@ -670,8 +681,9 @@ class LipsyncPipeline(DiffusionPipeline):
             False,
         )
 
+        # Paste-back below still uses the same-frame ref_pixel_values; only the UNet reference is remapped.
         ref_latents = self.prepare_image_latents(
-            ref_pixel_values,
+            ref_pixel_values if ref_idx is None else ref_pixel_values[torch.as_tensor(ref_idx)],
             device,
             weight_dtype,
             generator,

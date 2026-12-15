@@ -83,7 +83,7 @@ def run(pipeline, config, args, dtype, video_path, audio_path, video_out_path):
     if args.model_type == "stage1":
         pipeline.stage1_forward(**kwargs)
     else:
-        pipeline.noalign_occ_forward(**kwargs)
+        pipeline.noalign_occ_forward(silence_ref=args.silence_ref, **kwargs)
 
 
 def main(config, args):
@@ -154,6 +154,11 @@ if __name__ == "__main__":
     parser.add_argument("--inference_steps", type=int, default=None)
     parser.add_argument("--guidance_scale", type=float, default=3.0)
     parser.add_argument("--seed", type=int, default=1247)
+    parser.add_argument(
+        "--silence_ref",
+        action="store_true",
+        help="Stage 3: during audio silences use a nearby closed-mouth frame as reference instead of the same frame",
+    )
     parser.add_argument("--model_root", type=str, default=os.environ.get("MODEL_ROOT", "models"))
     parser.add_argument(
         "--insightface_root",

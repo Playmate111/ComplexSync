@@ -220,6 +220,7 @@ Other options:
 | `--inference_steps` | 12 / 1 | Denoising steps; defaults to 12 for stage 1 and 1 for stage 3 |
 | `--guidance_scale` | 3.0 | Audio guidance scale (stage 1) |
 | `--seed` | 1247 | Random seed, `-1` for a random one |
+| `--silence_ref` | off | Stage 3: during silences in the audio, use the nearest closed-mouth source frame as reference so the mouth does not copy the source video's speech |
 | `--unet_config_path` | derived from `--model_type` | Override the UNet config |
 | `--model_root` | `models` / `$MODEL_ROOT` | Root directory of the model assets |
 | `--insightface_root` | `~/.insightface` / `$INSIGHTFACE_ROOT` | Root directory of the InsightFace model pack |

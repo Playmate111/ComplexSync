@@ -42,8 +42,10 @@ model:
   resnet_time_scale_shift: default
 
   # LoRA factors used when merging the adapter into the base weights.
+  # The released stage3.pt must be merged at scale alpha/rank = 1.0; at 128 (scale 2.0) stage 3 ignores
+  # the audio and copies the source mouth.
   lora_rank: 64
-  lora_alpha: 128
+  lora_alpha: 64
 
   use_motion_module: true
   motion_module_resolutions: [1, 2, 4, 8]

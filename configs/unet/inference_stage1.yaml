@@ -42,9 +42,9 @@ model:
   resnet_time_scale_shift: default
 
   # LoRA factors used when merging the adapter into the base weights.
-  # Stage 1 was trained with r=64, lora_alpha=128.
+  # The released stage1.pt should be merged at scale alpha/rank = 1.0 (to reproduce the README demos)
   lora_rank: 64
-  lora_alpha: 128
+  lora_alpha: 64
 
   use_motion_module: true
   motion_module_resolutions: [1, 2, 4, 8]
